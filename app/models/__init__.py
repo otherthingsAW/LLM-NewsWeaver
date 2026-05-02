@@ -53,7 +53,7 @@ class Article(db.Model):
     fetched_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     _tags = db.Column('tags', db.Text, nullable=True)
-    _metadata = db.Column('metadata', db.Text, nullable=True)
+    _extra_metadata = db.Column('extra_metadata', db.Text, nullable=True)
     
     status = db.Column(db.String(20), default='fetched')
     processing_status = db.Column(db.String(20), default='pending')
@@ -78,20 +78,20 @@ class Article(db.Model):
             self._tags = json.dumps(value, ensure_ascii=False)
     
     @property
-    def metadata(self):
-        if self._metadata:
+    def extra_metadata(self):
+        if self._extra_metadata:
             try:
-                return json.loads(self._metadata)
+                return json.loads(self._extra_metadata)
             except (json.JSONDecodeError, TypeError):
                 return {}
         return {}
     
-    @metadata.setter
-    def metadata(self, value):
+    @extra_metadata.setter
+    def extra_metadata(self, value):
         if value is None:
-            self._metadata = None
+            self._extra_metadata = None
         else:
-            self._metadata = json.dumps(value, ensure_ascii=False)
+            self._extra_metadata = json.dumps(value, ensure_ascii=False)
     
     @staticmethod
     def get_by_guid(guid: str):
@@ -126,7 +126,7 @@ class Article(db.Model):
         if include_content:
             result['content'] = self.content
             result['raw_html'] = self.raw_html
-            result['metadata'] = self.metadata
+            result['extra_metadata'] = self.extra_metadata
         
         return result
 

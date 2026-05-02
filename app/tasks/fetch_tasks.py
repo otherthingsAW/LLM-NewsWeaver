@@ -295,7 +295,7 @@ def fetch_article_content(self, article_id: int) -> Dict[str, Any]:
             article.tags = fetched_data.get('tags', article.tags) or article.tags
             article.status = 'fetched'
             article.processing_status = 'ready'
-            article.metadata = fetched_data.get('extraction_metadata', {})
+            article.extra_metadata = fetched_data.get('extraction_metadata', {})
             
             db.session.commit()
             

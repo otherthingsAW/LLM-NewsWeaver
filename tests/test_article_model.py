@@ -81,7 +81,7 @@ class TestArticleModel:
             
             assert article.tags == []
     
-    def test_article_metadata_property(self, app):
+    def test_article_extra_metadata_property(self, app):
         with app.app_context():
             feed = RSSFeed(name='Test Feed', url='http://test.com/rss')
             db.session.add(feed)
@@ -94,7 +94,7 @@ class TestArticleModel:
                 url='http://test.com/article'
             )
             
-            article.metadata = {
+            article.extra_metadata = {
                 'source': 'fetcher',
                 'version': '1.0',
                 'extracted': True
@@ -103,11 +103,11 @@ class TestArticleModel:
             db.session.commit()
             
             db.session.refresh(article)
-            assert article.metadata['source'] == 'fetcher'
-            assert article.metadata['version'] == '1.0'
-            assert article.metadata['extracted'] is True
+            assert article.extra_metadata['source'] == 'fetcher'
+            assert article.extra_metadata['version'] == '1.0'
+            assert article.extra_metadata['extracted'] is True
     
-    def test_article_metadata_default_empty(self, app):
+    def test_article_extra_metadata_default_empty(self, app):
         with app.app_context():
             feed = RSSFeed(name='Test Feed', url='http://test.com/rss')
             db.session.add(feed)
@@ -122,7 +122,7 @@ class TestArticleModel:
             db.session.add(article)
             db.session.commit()
             
-            assert article.metadata == {}
+            assert article.extra_metadata == {}
     
     def test_get_by_guid(self, app):
         with app.app_context():
@@ -202,9 +202,9 @@ class TestArticleModel:
                 content='Test content',
                 raw_html='<html></html>',
                 published_at=datetime(2026, 5, 1, 12, 0, 0),
-                tags=['Tag1', 'Tag2'],
-                metadata={'key': 'value'}
+                tags=['Tag1', 'Tag2']
             )
+            article.extra_metadata = {'key': 'value'}
             db.session.add(article)
             db.session.commit()
             
@@ -221,7 +221,7 @@ class TestArticleModel:
             assert result['raw_html'] == '<html></html>'
             assert result['published_at'] == '2026-05-01T12:00:00'
             assert result['tags'] == ['Tag1', 'Tag2']
-            assert result['metadata'] == {'key': 'value'}
+            assert result['extra_metadata'] == {'key': 'value'}
     
     def test_to_dict_without_content(self, app):
         with app.app_context():
@@ -244,7 +244,7 @@ class TestArticleModel:
             
             assert 'content' not in result
             assert 'raw_html' not in result
-            assert 'metadata' not in result
+            assert 'extra_metadata' not in result
             assert result['title'] == 'Test Article'
     
     def test_rss_feed_articles_relationship(self, app):
