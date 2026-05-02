@@ -1,63 +1,99 @@
-import React from 'react';
-import { Newsletter } from '../../types';
+import React, { useEffect, useCallback } from 'react';
 
-interface NewsletterCardProps {
-  newsletter: Newsletter;
-  onClick?: () => void;
+interface DrawerProps {
+  isOpen: boolean;
+  onClose: () => void;
+  title?: string;
+  children: React.ReactNode;
+  position?: 'left' | 'right';
 }
 
-export const NewsletterCard: React.FC<NewsletterCardProps> = ({ newsletter, onClick }) => {
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('zh-CN', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
+export const Drawer: React.FC<DrawerProps> = ({
+  isOpen,
+  onClose,
+  title,
+  children,
+  position = 'right',
+}) => {
+  const handleKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    },
+    [onClose]
+  );
+
+  useEffect(() => {
+    if (isOpen) {
+      document.addEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = 'hidden';
+    }
+    
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = '';
+    };
+  }, [isOpen, handleKeyDown]);
+
+  const positionClasses = {
+    left: isOpen
+      ? 'translate-x-0'
+      : '-translate-x-full',
+    right: isOpen
+      ? 'translate-x-0'
+      : 'translate-x-full',
   };
 
   return (
-    <div
-      onClick={onClick}
-      className={`
-        bg-white rounded-lg border border-gray-200 overflow-hidden
-        transition-all duration-200 shadow-sm
-        ${onClick ? 'cursor-pointer hover:shadow-md hover:border-blue-300' : ''}
-      `}
-    >
-      {newsletter.cover_image && (
-        <div className="relative h-40 overflow-hidden bg-gray-100">
-          <img
-            src={newsletter.cover_image}
-            alt={newsletter.title}
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              (e.target as HTMLImageElement).style.display = 'none';
-            }}
-          />
-        </div>
-      )}
+    <>
+      <div
+        className={`
+          fixed inset-0 bg-black transition-opacity duration-300 z-40
+          ${isOpen ? 'opacity-50' : 'opacity-0 pointer-events-none'}
+        `}
+        onClick={onClose}
+      />
       
-      <div className="p-4">
-        <h4 className="font-semibold text-gray-900 text-sm mb-2 line-clamp-2">
-          {newsletter.title}
-        </h4>
-        
-        <p className="text-gray-600 text-xs mb-3 line-clamp-3">
-          {newsletter.summary}
-        </p>
-        
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span className="flex items-center gap-1">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            {newsletter.article_count} 篇文章
-          </span>
+      <div
+        className={`
+          fixed top-0 ${position === 'right' ? 'right-0' : 'left-0'} 
+          h-full w-full max-w-md bg-white shadow-2xl z-50
+          transform transition-transform duration-300 ease-in-out
+          ${positionClasses[position]}
+        `}
+      >
+        <div className="flex flex-col h-full">
+          {title && (
+            <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+              <h2 className="text-lg font-semibold text-gray-900">{title}</h2>
+              <button
+                onClick={onClose}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                aria-label="关闭"
+              >
+                <svg
+                  className="w-5 h-5 text-gray-500"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M6 18L18 6M6 6l12 12"
+                  />
+                </svg>
+              </button>
+            </div>
+          )}
           
-          <span>{formatDate(newsletter.created_at)}</span>
+          <div className="flex-1 overflow-y-auto">
+            {children}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 };

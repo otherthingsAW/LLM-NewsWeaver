@@ -1,69 +1,28 @@
-export interface RSSFeed {
-  id: number;
-  name: string;
-  url: string;
-  description?: string;
-  is_active: boolean;
-  created_at: string;
-  updated_at?: string;
-}
+import { apiClient } from './api';
+import { RSSFeed, ApiResponse } from '../types';
 
-export interface UserSettings {
-  id: number;
-  email_frequency: 'daily' | 'weekly';
-  email_time: string;
-  email_day: string;
-  created_at: string;
-  updated_at?: string;
-}
+export const rssService = {
+  getAll: async (): Promise<ApiResponse<RSSFeed[]>> => {
+    return apiClient.get<RSSFeed[]>('/rss');
+  },
 
-export interface Newsletter {
-  id: number;
-  title: string;
-  summary: string;
-  cover_image?: string;
-  created_at: string;
-  sent_at?: string;
-  article_count: number;
-}
+  search: async (query: string): Promise<ApiResponse<RSSFeed[]>> => {
+    return apiClient.get<RSSFeed[]>(`/rss/search?q=${encodeURIComponent(query)}`);
+  },
 
-export interface ApiResponse<T> {
-  success: boolean;
-  data?: T;
-  error?: string;
-  message?: string;
-}
+  getById: async (id: number): Promise<ApiResponse<RSSFeed>> => {
+    return apiClient.get<RSSFeed>(`/rss/${id}`);
+  },
 
-export interface PaginatedResponse<T> extends ApiResponse<T[]> {
-  pagination: {
-    has_more: boolean;
-    count: number;
-    per_page: number;
-    order: 'asc' | 'desc';
-    cursor?: number;
-    next_cursor?: number;
-    page?: number;
-    total?: number;
-    total_pages?: number;
-  };
-}
+  create: async (data: { name: string; url: string; description?: string }): Promise<ApiResponse<RSSFeed>> => {
+    return apiClient.post<RSSFeed>('/rss', data);
+  },
 
-export type EmailFrequency = 'daily' | 'weekly';
-export type EmailDay = 'monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday';
+  update: async (id: number, data: Partial<{ name: string; url: string; description: string; is_active: boolean }>): Promise<ApiResponse<RSSFeed>> => {
+    return apiClient.put<RSSFeed>(`/rss/${id}`, data);
+  },
 
-export const EMAIL_DAYS: EmailDay[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
-
-export const EMAIL_DAY_LABELS: Record<EmailDay, string> = {
-  monday: '周一',
-  tuesday: '周二',
-  wednesday: '周三',
-  thursday: '周四',
-  friday: '周五',
-  saturday: '周六',
-  sunday: '周日',
-};
-
-export const EMAIL_FREQUENCY_LABELS: Record<EmailFrequency, string> = {
-  daily: '每日',
-  weekly: '每周',
+  delete: async (id: number): Promise<ApiResponse<void>> => {
+    return apiClient.delete<void>(`/rss/${id}`);
+  },
 };
