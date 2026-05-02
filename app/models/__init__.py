@@ -1,5 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
+import json
 
 db = SQLAlchemy()
 
@@ -12,8 +13,12 @@ class RSSFeed(db.Model):
     url = db.Column(db.String(500), nullable=False, unique=True)
     description = db.Column(db.String(500), nullable=True)
     is_active = db.Column(db.Boolean, default=True)
+    last_fetched_at = db.Column(db.DateTime, nullable=True)
+    fetch_status = db.Column(db.String(20), default='pending')
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    articles = db.relationship('Article', backref='feed', lazy=True, cascade='all, delete-orphan')
     
     def to_dict(self):
         return {
@@ -22,9 +27,108 @@ class RSSFeed(db.Model):
             'url': self.url,
             'description': self.description,
             'is_active': self.is_active,
+            'last_fetched_at': self.last_fetched_at.isoformat() if self.last_fetched_at else None,
+            'fetch_status': self.fetch_status,
             'created_at': self.created_at.isoformat() if self.created_at else None,
             'updated_at': self.updated_at.isoformat() if self.updated_at else None
         }
+
+
+class Article(db.Model):
+    __tablename__ = 'articles'
+    
+    id = db.Column(db.Integer, primary_key=True)
+    feed_id = db.Column(db.Integer, db.ForeignKey('rss_feeds.id'), nullable=False)
+    
+    guid = db.Column(db.String(500), nullable=False)
+    title = db.Column(db.String(500), nullable=False)
+    url = db.Column(db.String(1000), nullable=False)
+    author = db.Column(db.String(200), nullable=True)
+    
+    summary = db.Column(db.Text, nullable=True)
+    content = db.Column(db.Text, nullable=True)
+    raw_html = db.Column(db.Text, nullable=True)
+    
+    published_at = db.Column(db.DateTime, nullable=True)
+    fetched_at = db.Column(db.DateTime, default=datetime.utcnow)
+    
+    _tags = db.Column('tags', db.Text, nullable=True)
+    _metadata = db.Column('metadata', db.Text, nullable=True)
+    
+    status = db.Column(db.String(20), default='fetched')
+    processing_status = db.Column(db.String(20), default='pending')
+    
+    created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+    
+    @property
+    def tags(self):
+        if self._tags:
+            try:
+                return json.loads(self._tags)
+            except (json.JSONDecodeError, TypeError):
+                return []
+        return []
+    
+    @tags.setter
+    def tags(self, value):
+        if value is None:
+            self._tags = None
+        else:
+            self._tags = json.dumps(value, ensure_ascii=False)
+    
+    @property
+    def metadata(self):
+        if self._metadata:
+            try:
+                return json.loads(self._metadata)
+            except (json.JSONDecodeError, TypeError):
+                return {}
+        return {}
+    
+    @metadata.setter
+    def metadata(self, value):
+        if value is None:
+            self._metadata = None
+        else:
+            self._metadata = json.dumps(value, ensure_ascii=False)
+    
+    @staticmethod
+    def get_by_guid(guid: str):
+        return Article.query.filter_by(guid=guid).first()
+    
+    @staticmethod
+    def get_by_url(url: str):
+        return Article.query.filter_by(url=url).first()
+    
+    @staticmethod
+    def guid_exists(guid: str) -> bool:
+        return Article.query.filter_by(guid=guid).first() is not None
+    
+    def to_dict(self, include_content: bool = True):
+        result = {
+            'id': self.id,
+            'feed_id': self.feed_id,
+            'guid': self.guid,
+            'title': self.title,
+            'url': self.url,
+            'author': self.author,
+            'summary': self.summary,
+            'published_at': self.published_at.isoformat() if self.published_at else None,
+            'fetched_at': self.fetched_at.isoformat() if self.fetched_at else None,
+            'tags': self.tags,
+            'status': self.status,
+            'processing_status': self.processing_status,
+            'created_at': self.created_at.isoformat() if self.created_at else None,
+            'updated_at': self.updated_at.isoformat() if self.updated_at else None
+        }
+        
+        if include_content:
+            result['content'] = self.content
+            result['raw_html'] = self.raw_html
+            result['metadata'] = self.metadata
+        
+        return result
 
 
 class UserSettings(db.Model):
