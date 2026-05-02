@@ -5,7 +5,7 @@ describe('apiClient', () => {
   const mockFetch = vi.fn();
   
   beforeEach(() => {
-    global.fetch = mockFetch;
+    vi.stubGlobal('fetch', mockFetch);
     mockFetch.mockClear();
   });
 

@@ -4,7 +4,7 @@ import { rssService } from '../../services/rssService';
 import { RSSList } from './RSSList';
 import { RSSForm } from './RSSForm';
 import { Modal } from '../common';
-import { Button, Spinner } from '../common';
+import { Button } from '../common';
 import { debounce } from '../../utils';
 
 export const RSSManager: React.FC = () => {

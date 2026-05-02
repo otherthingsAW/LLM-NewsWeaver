@@ -23,10 +23,12 @@ export const newsletterService = {
     const queryString = queryParams.toString();
     const endpoint = queryString ? `/newsletters?${queryString}` : '/newsletters';
     
-    return apiClient.get<PaginatedResponse<Newsletter>>(endpoint);
+    const response = await apiClient.get<Newsletter[]>(endpoint);
+    return response as unknown as PaginatedResponse<Newsletter>;
   },
 
   getById: async (id: number): Promise<PaginatedResponse<Newsletter>> => {
-    return apiClient.get<PaginatedResponse<Newsletter>>(`/newsletters/${id}`);
+    const response = await apiClient.get<Newsletter>(`/newsletters/${id}`);
+    return response as unknown as PaginatedResponse<Newsletter>;
   },
 };
