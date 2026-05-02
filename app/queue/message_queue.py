@@ -47,9 +47,12 @@ class RedisMessageQueue(MessageQueue):
     def publish(self, queue_name: str, message: Dict[str, Any]) -> bool:
         redis = self._get_redis()
         
-        if not self._connected or redis is None:
+        if redis is None:
             logger.warning(f'Not connected to Redis, dropping message: {queue_name}')
             return False
+        
+        if self._redis is None:
+            self._redis = redis
         
         try:
             message_body = json.dumps(message, ensure_ascii=False, default=self._json_default)

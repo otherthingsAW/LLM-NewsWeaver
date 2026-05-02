@@ -30,9 +30,9 @@ def get_newsletters():
         try:
             cursor_id = int(cursor)
             if order == 'desc':
-                query = query.filter(Newsletter.id < cursor_id)
+                query = query.filter(Newsletter.id <= cursor_id)
             else:
-                query = query.filter(Newsletter.id > cursor_id)
+                query = query.filter(Newsletter.id >= cursor_id)
         except ValueError:
             return jsonify({
                 'success': False,
@@ -67,7 +67,10 @@ def get_newsletters():
         response['pagination']['cursor'] = cursor
     
     if has_more and data:
-        next_cursor = data[-1]['id']
+        if order == 'desc':
+            next_cursor = data[-1]['id'] - 1
+        else:
+            next_cursor = data[-1]['id'] + 1
         response['pagination']['next_cursor'] = next_cursor
     
     if not cursor:

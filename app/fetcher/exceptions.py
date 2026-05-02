@@ -35,6 +35,7 @@ class ParseException(FetcherException):
 
 
 class RateLimitException(FetcherException):
-    def __init__(self, message: str = 'Rate limit exceeded', url: str = None, original_error: Exception = None, retry_after: int = None):
+    def __init__(self, message: str = 'Rate limit exceeded', url: str = None, original_error: Exception = None, status_code: int = None, retry_after: int = None):
+        self.status_code = status_code
         self.retry_after = retry_after
         super().__init__(message, url, original_error)

@@ -7,7 +7,7 @@ rss_bp = Blueprint('rss', __name__)
 
 @rss_bp.route('/', methods=['GET'])
 def get_all_rss_feeds():
-    feeds = RSSFeed.query.order_by(RSSFeed.created_at.desc()).all()
+    feeds = RSSFeed.query.order_by(RSSFeed.created_at.desc(), RSSFeed.id.desc()).all()
     return jsonify({
         'success': True,
         'data': [feed.to_dict() for feed in feeds]

@@ -75,7 +75,7 @@ class Article(db.Model):
         if value is None:
             self._tags = None
         else:
-            self._tags = json.dumps(value, ensure_ascii=False)
+            self._tags = json.dumps(value, ensure_ascii=False, separators=(',', ':'))
     
     @property
     def extra_metadata(self):

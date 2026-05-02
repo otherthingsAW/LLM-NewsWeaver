@@ -44,7 +44,7 @@ def update_settings():
         settings = UserSettings()
         db.session.add(settings)
     
-    data = request.get_json()
+    data = request.get_json(silent=True)
     
     if not data:
         return jsonify({

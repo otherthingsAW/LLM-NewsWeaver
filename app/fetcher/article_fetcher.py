@@ -266,15 +266,17 @@ class ArticleFetcher:
             '#main-content'
         ]
         
+        unwanted_selectors = 'script, style, nav, footer, header, aside, .sidebar, .comments, .comment-section'
+        
         for selector in content_selectors:
             try:
                 tag = soup.select_one(selector)
                 if tag:
-                    for unwanted in tag.select(['script', 'style', 'nav', 'footer', 'header', 'aside', '.sidebar', '.comments', '.comment-section']):
+                    for unwanted in tag.select(unwanted_selectors):
                         unwanted.decompose()
                     
                     text = tag.get_text(separator='\n', strip=True)
-                    if len(text) > len(fallback) and len(text) > 100:
+                    if text and len(text) > len(fallback):
                         return text
             except Exception:
                 continue
