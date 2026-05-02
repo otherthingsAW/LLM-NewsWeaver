@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 rss_bp = Blueprint('rss', __name__)
 
 
-@rss_bp.route('', methods=['GET'])
+@rss_bp.route('/', methods=['GET'])
 def get_all_rss_feeds():
     feeds = RSSFeed.query.order_by(RSSFeed.created_at.desc()).all()
     return jsonify({
@@ -23,7 +23,7 @@ def get_rss_feed(feed_id):
     }), 200
 
 
-@rss_bp.route('', methods=['POST'])
+@rss_bp.route('/', methods=['POST'])
 def create_rss_feed():
     data = request.get_json()
     

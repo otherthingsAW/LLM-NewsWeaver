@@ -21,7 +21,7 @@ def validate_time_format(time_str):
         return False
 
 
-@settings_bp.route('', methods=['GET'])
+@settings_bp.route('/', methods=['GET'])
 def get_settings():
     settings = UserSettings.query.first()
     
@@ -36,7 +36,7 @@ def get_settings():
     }), 200
 
 
-@settings_bp.route('', methods=['PUT'])
+@settings_bp.route('/', methods=['PUT'])
 def update_settings():
     settings = UserSettings.query.first()
     

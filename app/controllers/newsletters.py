@@ -5,7 +5,7 @@ from datetime import datetime
 newsletters_bp = Blueprint('newsletters', __name__)
 
 
-@newsletters_bp.route('', methods=['GET'])
+@newsletters_bp.route('/', methods=['GET'])
 def get_newsletters():
     page = request.args.get('page', 1, type=int)
     per_page = request.args.get('per_page', current_app.config.get('NEWSLETTERS_PER_PAGE', 10), type=int)
