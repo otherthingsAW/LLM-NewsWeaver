@@ -93,10 +93,11 @@ export const RSSForm: React.FC<RSSFormProps> = ({
       )}
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="rssName" className="block text-sm font-medium text-gray-700 mb-1">
           名称 <span className="text-red-500">*</span>
         </label>
         <Input
+          id="rssName"
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
@@ -108,10 +109,11 @@ export const RSSForm: React.FC<RSSFormProps> = ({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="rssUrl" className="block text-sm font-medium text-gray-700 mb-1">
           URL <span className="text-red-500">*</span>
         </label>
         <Input
+          id="rssUrl"
           type="url"
           value={url}
           onChange={(e) => setUrl(e.target.value)}
@@ -123,10 +125,11 @@ export const RSSForm: React.FC<RSSFormProps> = ({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="rssDescription" className="block text-sm font-medium text-gray-700 mb-1">
           描述
         </label>
         <Input
+          id="rssDescription"
           type="text"
           value={description}
           onChange={(e) => setDescription(e.target.value)}
